@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GED Ministérielle — Recherche Documentaire</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 flex">
+
+  <div id="sidebar-container"></div>
+
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div id="navbar-container"></div>
+
+    <main class="flex-1 pt-20 px-8 pb-12 overflow-y-auto">
+      
+      <!-- Central Full-text Search Banner -->
+      <div class="mb-8 p-8 bg-gradient-to-br from-blue-900 via-slate-900 to-indigo-950 rounded-3xl text-white shadow-2xl relative overflow-hidden">
+        <div class="max-w-3xl mx-auto text-center relative z-10">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Moteur Elasticsearch Souverain</span>
+          <h1 class="text-2xl font-extrabold mt-1 mb-6">Recherche Full-Text dans le Fonds Documentaire</h1>
+          
+          <form id="search-form" onsubmit="executeSearch(event)" class="relative">
+            <input 
+              type="text" 
+              id="search-q" 
+              placeholder="Rechercher un arrêté, une note de service, un contrat..." 
+              class="w-full pl-12 pr-32 py-4 bg-white text-slate-900 text-sm rounded-2xl shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-500/50 font-medium placeholder-slate-400"
+            >
+            <i class="fas fa-search absolute left-4 top-4 text-slate-400 text-lg"></i>
+            <button type="submit" class="absolute right-2 top-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-md transition">
+              Rechercher
+            </button>
+          </form>
+
+          <!-- Quick Suggestion Pills -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
+            <span class="text-slate-400 text-[11px]">Suggestions rapides:</span>
+            <button onclick="setQuery('Arrêté')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-slate-200">Arrêté</button>
+            <button onclick="setQuery('SecNumCloud')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-slate-200">SecNumCloud</button>
+            <button onclick="setQuery('Habilitations')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-slate-200">Habilitations</button>
+            <button onclick="setQuery('Contrat')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-slate-200">Contrat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout: Filters Sidebar + Results Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Filters Sidebar -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm h-fit space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center space-x-2">
+              <i class="fas fa-filter text-blue-600"></i>
+              <span>Filtres Multi-critères</span>
+            </h3>
+            <button onclick="resetFilters()" class="text-[11px] text-blue-600 font-semibold hover:underline">Réinitialiser</button>
+          </div>
+
+          <!-- Document Type Filter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Type Documentaire</label>
+            <select id="filter-type" onchange="executeSearch()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">Tous les types</option>
+              <option value="Arrêté">Arrêté</option>
+              <option value="Note de service">Note de service</option>
+              <option value="Contrat">Contrat</option>
+              <option value="Décret">Décret</option>
+            </select>
+          </div>
+
+          <!-- Confidentiality Filter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Niveau Confidentialité</label>
+            <select id="filter-confidentiality" onchange="executeSearch()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">Toutes classifications</option>
+              <option value="PUBLIC">PUBLIC (Vert)</option>
+              <option value="INTERNE">INTERNE (Bleu)</option>
+              <option value="RESTREINT">RESTREINT (Orange)</option>
+              <option value="CONFIDENTIEL DÉFENSE">CONFIDENTIEL DÉFENSE (Rouge)</option>
+            </select>
+          </div>
+
+          <!-- Service Emitter Filter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Service Émetteur</label>
+            <select id="filter-service" onchange="executeSearch()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">Tous les services</option>
+              <option value="Direction Juridique">Direction Juridique</option>
+              <option value="Direction des Systèmes d Information">DSI</option>
+              <option value="Service de la Commande Publique">Commande Publique</option>
+              <option value="Secrétariat Général">Secrétariat Général</option>
+            </select>
+          </div>
+
+          <!-- Date Range -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Période de Dépôt</label>
+            <div class="space-y-2">
+              <input type="date" id="filter-date-from" onchange="executeSearch()" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+              <input type="date" id="filter-date-to" onchange="executeSearch()" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results Grid (3 cols) -->
+        <div class="lg:col-span-3 space-y-4">
+          
+          <!-- Results Count Bar -->
+          <div class="bg-white px-6 py-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <span id="results-count" class="text-xs font-bold text-slate-700">0 documents trouvés</span>
+            <div class="flex items-center space-x-2 text-xs">
+              <span class="text-slate-500 font-medium">Trier par:</span>
+              <select class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 font-semibold text-slate-700">
+                <option value="score">Pertinence Elasticsearch</option>
+                <option value="date">Date de création</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cards Container -->
+          <div id="results-container" class="space-y-4">
+            <!-- Results cards rendered via JS -->
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex items-center justify-between bg-white px-6 py-4 rounded-2xl border border-slate-200 shadow-sm text-xs font-semibold text-slate-600">
+            <button class="px-3 py-1.5 bg-slate-100 rounded-lg hover:bg-slate-200">← Précédent</button>
+            <span>Page 1 sur 1</span>
+            <button class="px-3 py-1.5 bg-slate-100 rounded-lg hover:bg-slate-200">Suivant →</button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/viewer.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../components/notifications.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      SidebarComponent.render('recherche');
+      NavbarComponent.render('Recherche Documentaire');
+      window.viewerModal = new DocumentViewer();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const q = urlParams.get('q');
+      if (q) {
+        document.getElementById('search-q').value = q;
+      }
+
+      executeSearch();
+    });
+
+    function setQuery(text) {
+      document.getElementById('search-q').value = text;
+      executeSearch();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-q').value = '';
+      document.getElementById('filter-type').value = 'ALL';
+      document.getElementById('filter-confidentiality').value = 'ALL';
+      document.getElementById('filter-service').value = 'ALL';
+      document.getElementById('filter-date-from').value = '';
+      document.getElementById('filter-date-to').value = '';
+      executeSearch();
+    }
+
+    async function executeSearch(e) {
+      if (e) e.preventDefault();
+
+      const q = document.getElementById('search-q').value;
+      const type = document.getElementById('filter-type').value;
+      const confidentiality = document.getElementById('filter-confidentiality').value;
+      const service = document.getElementById('filter-service').value;
+      const date_from = document.getElementById('filter-date-from').value;
+      const date_to = document.getElementById('filter-date-to').value;
+
+      try {
+        const data = await ApiClient.search({
+          q,
+          document_type: type,
+          confidentiality,
+          service_emitter: service,
+          date_from,
+          date_to
+        });
+
+        document.getElementById('results-count').innerText = `${data.total} document(s) trouvé(s) pour la recherche`;
+
+        const container = document.getElementById('results-container');
+        if (data.results.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white p-12 rounded-2xl border border-slate-200 text-center">
+              <i class="fas fa-folder-open text-4xl text-slate-300 mb-3"></i>
+              <h4 class="font-bold text-slate-700 text-sm">Aucun résultat ne correspond à vos critères</h4>
+              <p class="text-xs text-slate-400 mt-1">Essayez d élargir les filtres ou d ajuster votre requête d indexation.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.results.map(doc => {
+          const badgeClass = 
+            doc.confidentiality === 'PUBLIC' ? 'badge-public' :
+            doc.confidentiality === 'INTERNE' ? 'badge-interne' :
+            doc.confidentiality === 'RESTREINT' ? 'badge-restreint' : 'badge-confidentiel';
+
+          return `
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div class="space-y-1">
+                  <div class="flex items-center space-x-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeClass}">${doc.confidentiality}</span>
+                    <span class="text-xs font-mono font-bold text-slate-500">${doc.reference}</span>
+                    <span class="text-xs text-slate-400">• ${doc.document_type}</span>
+                  </div>
+                  <h3 class="font-bold text-slate-900 text-base hover:text-blue-600 transition cursor-pointer" onclick='window.viewerModal.open(${JSON.stringify(doc).replace(/'/g, "&apos;")})'>
+                    ${doc.title}
+                  </h3>
+                  <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${doc.description || 'Aucune description fournie.'}</p>
+                </div>
+                <button onclick='window.viewerModal.open(${JSON.stringify(doc).replace(/'/g, "&apos;")})' class="px-4 py-2 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-600 font-bold rounded-xl text-xs transition shrink-0 ml-4">
+                  <i class="fas fa-eye mr-1.5"></i> Consulter
+                </button>
+              </div>
+
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                <div class="flex items-center space-x-4">
+                  <span><i class="fas fa-building mr-1 text-slate-400"></i> ${doc.service_emitter}</span>
+                  <span><i class="fas fa-calendar mr-1 text-slate-400"></i> ${new Date(doc.created_at).toLocaleDateString('fr-FR')}</span>
+                  <span><i class="fas fa-file-code mr-1 text-slate-400"></i> ${doc.file_extension} (${(doc.file_size / 1024 / 1024).toFixed(2)} MB)</span>
+                </div>
+                <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-mono">Pertinence Elasticsearch: ${doc._score || 100}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error('Search error:', err);
+      }
+    }
+  </script>
+</body>
+</html>

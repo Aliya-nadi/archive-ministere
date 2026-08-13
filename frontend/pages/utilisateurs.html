@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GED Ministérielle — Gestion des Utilisateurs & RBAC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 flex">
+
+  <div id="sidebar-container"></div>
+
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div id="navbar-container"></div>
+
+    <main class="flex-1 pt-20 px-8 pb-12 overflow-y-auto">
+      
+      <!-- Page Header -->
+      <div class="mb-8 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">Gestion des Comptes & Habilitations RBAC</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Annuaire des agents, attribution des rôles ministériels et privilèges de sécurité</p>
+        </div>
+        
+        <button onclick="openNewUserModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-lg transition flex items-center space-x-2">
+          <i class="fas fa-user-plus"></i>
+          <span>Créer un Compte Agent</span>
+        </button>
+      </div>
+
+      <!-- RBAC Permissions Matrix Card -->
+      <div class="mb-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 text-sm mb-4 flex items-center space-x-2">
+          <i class="fas fa-shield-alt text-blue-600"></i>
+          <span>Matrice des Privilèges RBAC (Role-Based Access Control)</span>
+        </h3>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+              <tr>
+                <th class="py-3 px-4">Privilège Fonctionnel</th>
+                <th class="py-3 px-4 text-center">Agent</th>
+                <th class="py-3 px-4 text-center">Archiviste</th>
+                <th class="py-3 px-4 text-center">Administrateur</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+              <tr>
+                <td class="py-3 px-4">Dépôt et consultation des documents</td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4">Validation des étapes de workflow</td>
+                <td class="py-3 px-4 text-center text-slate-300"><i class="fas fa-times"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4">Gestion des archives & du cycle de conservation</td>
+                <td class="py-3 px-4 text-center text-slate-300"><i class="fas fa-times"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4">Gestion des utilisateurs & Audit SHA-256 complet</td>
+                <td class="py-3 px-4 text-center text-slate-300"><i class="fas fa-times"></i></td>
+                <td class="py-3 px-4 text-center text-slate-300"><i class="fas fa-times"></i></td>
+                <td class="py-3 px-4 text-center text-emerald-600"><i class="fas fa-check-circle"></i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Annuaire des Comptes Ministériels</h3>
+          <span id="user-count" class="text-xs font-bold text-slate-500">3 comptes enregistrés</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+              <tr>
+                <th class="py-3.5 px-6">Identité & Matricule</th>
+                <th class="py-3.5 px-4">Adresse Email</th>
+                <th class="py-3.5 px-4">Service</th>
+                <th class="py-3.5 px-4">Rôle Attribué</th>
+                <th class="py-3.5 px-4">Dernière Connexion</th>
+                <th class="py-3.5 px-4">Statut</th>
+                <th class="py-3.5 px-6 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-slate-100 font-medium text-slate-700">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Create User Modal -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+        <h3 class="font-bold text-slate-900 text-sm">Créer un Compte Agent</h3>
+        <button onclick="document.getElementById('user-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateUserSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Matricule Agent</label>
+          <input type="text" id="usr-matricule" required placeholder="Ex: AG-2026-99" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nom Complet</label>
+          <input type="text" id="usr-fullname" required placeholder="Ex: Pierre Martin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Ministériel</label>
+          <input type="email" id="usr-email" required placeholder="p.martin@ministere.gouv.fr" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Service de rattachement</label>
+          <input type="text" id="usr-service" required placeholder="Direction Juridique" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Rôle RBAC</label>
+          <select id="usr-role" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+            <option value="Agent">Agent</option>
+            <option value="Archiviste">Archiviste</option>
+            <option value="Administrateur">Administrateur</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition">
+          Valider la Création du Compte
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../components/notifications.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      SidebarComponent.render('utilisateurs');
+      NavbarComponent.render('Gestion Utilisateurs & RBAC');
+      loadUsers();
+    });
+
+    async function loadUsers() {
+      try {
+        const data = await ApiClient.getUsers();
+        document.getElementById('user-count').innerText = `${data.users.length} comptes enregistrés`;
+
+        const tbody = document.getElementById('users-tbody');
+        tbody.innerHTML = data.users.map(u => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-4 px-6">
+              <div class="font-bold text-slate-900">${u.full_name}</div>
+              <div class="text-[10px] font-mono text-slate-500">${u.matricule}</div>
+            </td>
+            <td class="py-4 px-4 text-slate-600">${u.email}</td>
+            <td class="py-4 px-4 text-slate-600 font-semibold">${u.service}</td>
+            <td class="py-4 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                u.role === 'Administrateur' ? 'bg-red-100 text-red-700' :
+                u.role === 'Archiviste' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
+              }">${u.role}</span>
+            </td>
+            <td class="py-4 px-4 text-slate-500 font-mono text-[11px]">${u.last_login ? new Date(u.last_login).toLocaleString('fr-FR') : 'Jamais'}</td>
+            <td class="py-4 px-4">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">ACTIF</span>
+            </td>
+            <td class="py-4 px-6 text-right">
+              <button class="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-blue-600 rounded-lg text-xs" title="Éditer">
+                <i class="fas fa-edit"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function openNewUserModal() {
+      document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    async function handleCreateUserSubmit(e) {
+      e.preventDefault();
+      const matricule = document.getElementById('usr-matricule').value;
+      const full_name = document.getElementById('usr-fullname').value;
+      const email = document.getElementById('usr-email').value;
+      const service = document.getElementById('usr-service').value;
+      const role = document.getElementById('usr-role').value;
+
+      try {
+        await ApiClient.createUser({ matricule, full_name, email, service, role });
+        NotificationsComponent.toast('Compte utilisateur créé avec succès !', 'success');
+        document.getElementById('user-modal').classList.add('hidden');
+        loadUsers();
+      } catch (err) {
+        NotificationsComponent.toast(err.message || 'Erreur lors de la création', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

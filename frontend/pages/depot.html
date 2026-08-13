@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GED Ministérielle — Dépôt de Documents</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 flex">
+
+  <div id="sidebar-container"></div>
+
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div id="navbar-container"></div>
+
+    <main class="flex-1 pt-20 px-8 pb-12 overflow-y-auto">
+      
+      <!-- Page Header -->
+      <div class="mb-8 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">Nouveau Dépôt d Actes Ministériels</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Téléversement sécurisé, typage réglementaire et extraction OCR automatique</p>
+        </div>
+        <div class="flex items-center space-x-2 text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm font-semibold text-slate-700">
+          <i class="fas fa-lock text-emerald-600"></i>
+          <span>Protocole HTTPS TLS 1.3</span>
+        </div>
+      </div>
+
+      <!-- Main Form & Dropzone Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left: Metadata Form (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+          <form id="depot-form" onsubmit="handleUploadSubmit(event)" class="space-y-6">
+            
+            <!-- Document Title -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Titre Officiel du Document <span class="text-red-500">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="doc-title" 
+                required 
+                placeholder="Ex: Arrêté ministériel relatif à l organisation des services" 
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-600 focus:bg-white"
+              >
+            </div>
+
+            <!-- Description -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Description & Contexte Administrative</label>
+              <textarea 
+                id="doc-desc" 
+                rows="3" 
+                placeholder="Préciser les références administratives ou le résumé du contenu..." 
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-600 focus:bg-white"
+              ></textarea>
+            </div>
+
+            <!-- Grid 2 cols for Service & Type -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Service Émetteur <span class="text-red-500">*</span></label>
+                <select id="doc-service" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-600">
+                  <option value="Direction Juridique">Direction Juridique</option>
+                  <option value="Direction des Systèmes d Information">Direction des Systèmes d Information</option>
+                  <option value="Service de la Commande Publique">Service de la Commande Publique</option>
+                  <option value="Secrétariat Général">Secrétariat Général</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Type Documentaire <span class="text-red-500">*</span></label>
+                <select id="doc-type" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-600">
+                  <option value="Arrêté">Arrêté</option>
+                  <option value="Note de service">Note de service</option>
+                  <option value="Contrat">Contrat</option>
+                  <option value="Décret">Décret</option>
+                  <option value="Rapport">Rapport</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Classification Radios -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Classification de Confidentialité <span class="text-red-500">*</span></label>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="confidentiality" value="PUBLIC" checked class="peer hidden">
+                  <div class="p-3 text-center rounded-xl border border-emerald-200 bg-emerald-50/50 text-emerald-800 text-xs font-bold peer-checked:bg-emerald-600 peer-checked:text-white transition">
+                    PUBLIC
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="confidentiality" value="INTERNE" class="peer hidden">
+                  <div class="p-3 text-center rounded-xl border border-blue-200 bg-blue-50/50 text-blue-800 text-xs font-bold peer-checked:bg-blue-600 peer-checked:text-white transition">
+                    INTERNE
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="confidentiality" value="RESTREINT" class="peer hidden">
+                  <div class="p-3 text-center rounded-xl border border-amber-200 bg-amber-50/50 text-amber-800 text-xs font-bold peer-checked:bg-amber-600 peer-checked:text-white transition">
+                    RESTREINT
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="confidentiality" value="CONFIDENTIEL DÉFENSE" class="peer hidden">
+                  <div class="p-3 text-center rounded-xl border border-red-200 bg-red-50/50 text-red-800 text-xs font-bold peer-checked:bg-red-600 peer-checked:text-white transition">
+                    CONFIDENTIEL
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Fichier Numérique (.PDF, .DOCX, .XLSX, .JPG, .PNG)</label>
+              <div 
+                id="dropzone" 
+                onclick="document.getElementById('file-input').click()"
+                ondragover="handleDragOver(event)" 
+                ondragleave="handleDragLeave(event)" 
+                ondrop="handleDrop(event)"
+                class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/30 rounded-2xl p-8 text-center transition cursor-pointer"
+              >
+                <input type="file" id="file-input" class="hidden" onchange="handleFileSelected(event)" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <i class="fas fa-cloud-arrow-up text-xl"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-sm">Glissez-déposez votre document ici</h4>
+                <p class="text-xs text-slate-500 mt-1">ou cliquez pour parcourir vos fichiers (Taille max: 50 MB)</p>
+                <div id="file-preview-info" class="mt-4 hidden p-3 bg-white rounded-xl border border-slate-200 text-xs text-left font-mono text-slate-700 flex items-center justify-between">
+                  <span id="selected-file-name" class="truncate font-bold">document.pdf</span>
+                  <span id="selected-file-size" class="text-slate-400">2.4 MB</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center space-x-2"
+            >
+              <i class="fas fa-paper-plane"></i>
+              <span>Valider le Dépôt & Transmettre à l OCR</span>
+            </button>
+
+          </form>
+        </div>
+
+        <!-- Right: OCR Pipeline Tracker Sidebar -->
+        <div class="space-y-6">
+          
+          <!-- Live Pipeline Status Box -->
+          <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-800">
+            <h3 class="font-bold text-sm text-slate-100 mb-4 flex items-center space-x-2">
+              <i class="fas fa-microchip text-blue-400"></i>
+              <span>Pipeline OCR Tesseract & Indexation</span>
+            </h3>
+
+            <!-- Pipeline Steps Tracker -->
+            <div class="space-y-4 text-xs font-medium">
+              
+              <div id="step-1" class="flex items-center space-x-3 p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                <div class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-[10px]">1</div>
+                <div>
+                  <p class="font-bold text-slate-200">En attente du fichier</p>
+                  <p class="text-[10px] text-slate-400">Vérification de signature et d extension</p>
+                </div>
+              </div>
+
+              <div id="step-2" class="flex items-center space-x-3 p-3 bg-slate-800/30 rounded-xl border border-slate-800 text-slate-500 opacity-60">
+                <div class="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-[10px]">2</div>
+                <div>
+                  <p class="font-bold">Traitement OCR</p>
+                  <p class="text-[10px]">Extraction automatique du texte intégral</p>
+                </div>
+              </div>
+
+              <div id="step-3" class="flex items-center space-x-3 p-3 bg-slate-800/30 rounded-xl border border-slate-800 text-slate-500 opacity-60">
+                <div class="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-[10px]">3</div>
+                <div>
+                  <p class="font-bold">Indexation Elasticsearch</p>
+                  <p class="text-[10px]">Pillier de métadonnées et vecteurs</p>
+                </div>
+              </div>
+
+              <div id="step-4" class="flex items-center space-x-3 p-3 bg-slate-800/30 rounded-xl border border-slate-800 text-slate-500 opacity-60">
+                <div class="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-[10px]">4</div>
+                <div>
+                  <p class="font-bold">Prêt pour Workflow</p>
+                  <p class="text-[10px]">Transmission au Chef de Service</p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Upload Progress Bar -->
+            <div id="progress-container" class="mt-6 hidden">
+              <div class="flex justify-between text-[10px] text-slate-300 mb-1 font-mono">
+                <span>Progression du traitement</span>
+                <span id="progress-percent">0%</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compliance Rules Card -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-xs text-slate-600 space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fas fa-circle-info text-blue-600"></i>
+              <span>Règles de Conformité</span>
+            </h4>
+            <p class="leading-relaxed">Tout document déposé fait l objet d un horodatage cryptographique SHA-256 et entre dans le cycle de conservation ministériel.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../components/notifications.js"></script>
+
+  <script>
+    let selectedFile = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      SidebarComponent.render('depot');
+      NavbarComponent.render('Dépôt de Documents');
+    });
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('dropzone').classList.add('border-blue-500', 'bg-blue-50');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('dropzone').classList.remove('border-blue-500', 'bg-blue-50');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropzone').classList.remove('border-blue-500', 'bg-blue-50');
+      if (e.dataTransfer.files.length > 0) {
+        setFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleFileSelected(e) {
+      if (e.target.files.length > 0) {
+        setFile(e.target.files[0]);
+      }
+    }
+
+    function setFile(file) {
+      selectedFile = file;
+      document.getElementById('selected-file-name').innerText = file.name;
+      document.getElementById('selected-file-size').innerText = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+      document.getElementById('file-preview-info').classList.remove('hidden');
+    }
+
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('doc-title').value;
+      const description = document.getElementById('doc-desc').value;
+      const service = document.getElementById('doc-service').value;
+      const type = document.getElementById('doc-type').value;
+      const confidentiality = document.querySelector('input[name="confidentiality"]:checked').value;
+
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('service_emitter', service);
+      formData.append('document_type', type);
+      formData.append('confidentiality', confidentiality);
+      if (selectedFile) {
+        formData.append('file', selectedFile);
+      }
+
+      // Animate progress pipeline
+      document.getElementById('progress-container').classList.remove('hidden');
+      updateStep(1, 25);
+
+      setTimeout(() => updateStep(2, 55), 1000);
+      setTimeout(() => updateStep(3, 85), 2200);
+
+      try {
+        const res = await ApiClient.createDocument(formData);
+        setTimeout(() => {
+          updateStep(4, 100);
+          NotificationsComponent.toast(`Document ${res.document.reference} déposé et indexé avec succès !`, 'success');
+          setTimeout(() => {
+            window.location.href = '/pages/recherche.html';
+          }, 1200);
+        }, 3200);
+      } catch (err) {
+        NotificationsComponent.toast(err.message || 'Erreur lors du dépôt', 'error');
+      }
+    }
+
+    function updateStep(stepNum, percent) {
+      document.getElementById('progress-percent').innerText = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`step-${i}`);
+        if (i <= stepNum) {
+          stepEl.className = 'flex items-center space-x-3 p-3 bg-slate-800/80 rounded-xl border border-emerald-500/50 text-white';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GED Ministérielle — Workflow de Validation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 flex">
+
+  <div id="sidebar-container"></div>
+
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div id="navbar-container"></div>
+
+    <main class="flex-1 pt-20 px-8 pb-12 overflow-y-auto">
+      
+      <!-- Page Header -->
+      <div class="mb-8 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">Circuit de Validation Électronique & Signature</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Suivi étape par étape de la chaîne d approbation ministérielle et horodatage certifié</p>
+        </div>
+        
+        <div class="flex items-center space-x-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-xl border border-blue-200 text-xs font-bold">
+          <i class="fas fa-stamp"></i>
+          <span>Signature Numérique SHA-256</span>
+        </div>
+      </div>
+
+      <!-- Active Workflow Card -->
+      <div id="workflow-main-card" class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm mb-8">
+        
+        <div class="flex items-start justify-between border-b border-slate-100 pb-6 mb-8">
+          <div>
+            <span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-extrabold uppercase">WORKFLOW EN COURS</span>
+            <h2 id="wf-doc-title" class="text-xl font-extrabold text-slate-900 mt-2">Contrat d infrastructure cloud souverain interministériel</h2>
+            <p id="wf-doc-ref" class="text-xs font-mono text-slate-500 mt-1">Référence: CTR-2026-0099 • Dépôt par Jean Dupont (Agent)</p>
+          </div>
+          <button onclick="openDocPreviewFromWf()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+            <i class="fas fa-file-pdf mr-1 text-red-500"></i> Voir le document attaché
+          </button>
+        </div>
+
+        <!-- Timeline Steps Horizontal Visualizer -->
+        <div class="relative mb-12">
+          
+          <!-- Connecting Line -->
+          <div class="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 z-0"></div>
+          
+          <!-- Steps Grid -->
+          <div class="grid grid-cols-4 gap-4 relative z-10">
+            
+            <!-- Step 1: Déposé -->
+            <div class="bg-white p-4 rounded-2xl border-2 border-emerald-500 shadow-md text-center">
+              <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm mx-auto mb-2 shadow-lg shadow-emerald-500/30">
+                <i class="fas fa-check"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 text-xs">1. Document Déposé</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">Jean Dupont (Agent)</p>
+              <span class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[9px] font-bold rounded">VALIDÉ</span>
+            </div>
+
+            <!-- Step 2: Chef Service -->
+            <div class="bg-white p-4 rounded-2xl border-2 border-blue-600 shadow-xl text-center ring-4 ring-blue-500/10">
+              <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm mx-auto mb-2 shadow-lg shadow-blue-600/30 animate-pulse">
+                2
+              </div>
+              <h4 class="font-bold text-slate-900 text-xs">2. Chef de Service</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">Examen hiérarchique</p>
+              <span class="inline-block mt-2 px-2 py-0.5 bg-blue-100 text-blue-800 text-[9px] font-bold rounded">EN COURS</span>
+            </div>
+
+            <!-- Step 3: Directeur -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center opacity-60">
+              <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm mx-auto mb-2">
+                3
+              </div>
+              <h4 class="font-bold text-slate-900 text-xs">3. Directeur Général</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">Approbation finale</p>
+              <span class="inline-block mt-2 px-2 py-0.5 bg-slate-100 text-slate-600 text-[9px] font-bold rounded">EN ATTENTE</span>
+            </div>
+
+            <!-- Step 4: Archiviste -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center opacity-60">
+              <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm mx-auto mb-2">
+                4
+              </div>
+              <h4 class="font-bold text-slate-900 text-xs">4. Archiviste</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">Scellement & Versement</p>
+              <span class="inline-block mt-2 px-2 py-0.5 bg-slate-100 text-slate-600 text-[9px] font-bold rounded">EN ATTENTE</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Action Panel for Current Step Validation -->
+        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+          <h3 class="font-bold text-slate-900 text-sm mb-4 flex items-center space-x-2">
+            <i class="fas fa-pen-fancy text-blue-600"></i>
+            <span>Action de Validation sur l Étape 2 (Chef de Service)</span>
+          </h3>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Observations & Visa Administratif</label>
+              <textarea 
+                id="wf-comments" 
+                rows="2" 
+                placeholder="Indiquez vos remarques d approbation ou motifs de visa..." 
+                class="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-600"
+              >Vu et conforme aux dispositions légales. Visa accordé sans réserve.</textarea>
+            </div>
+
+            <div class="flex items-center space-x-4">
+              <button 
+                onclick="submitWorkflowValidation('APPROVE')" 
+                class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-2"
+              >
+                <i class="fas fa-check-circle"></i>
+                <span>Accorder le Visa & Signer Numeriquement</span>
+              </button>
+
+              <button 
+                onclick="submitWorkflowValidation('REJECT')" 
+                class="px-6 py-3 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-600/20 transition flex items-center justify-center space-x-2"
+              >
+                <i class="fas fa-times-circle"></i>
+                <span>Rejeter le Document</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Digital Signature Certificate Sandbox -->
+      <div id="sig-certificate-box" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-2xl border border-slate-800 animate-fade-in">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg shadow-lg">
+              <i class="fas fa-certificate"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-100">Certificat de Signature Électronique Généré</h3>
+              <p class="text-[10px] text-slate-400">Empreinte cryptographique horodatée par l Horodateur National</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-mono font-bold">SHA-256 OK</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+          <div>
+            <span class="text-slate-500 text-[10px]">VALIDATEUR:</span>
+            <p id="sig-validator" class="font-bold text-slate-200">Marie Curie (Archiviste)</p>
+          </div>
+          <div>
+            <span class="text-slate-500 text-[10px]">HORODATAGE:</span>
+            <p id="sig-timestamp" class="font-bold text-slate-200">2026-08-08T14:45:00Z</p>
+          </div>
+          <div>
+            <span class="text-slate-500 text-[10px]">EMPREINTE DIGITALE HASH:</span>
+            <p id="sig-hash" class="font-bold text-blue-400 truncate">9f86d081884c7d659a2f...</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/viewer.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../components/notifications.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      SidebarComponent.render('workflow');
+      NavbarComponent.render('Workflow de Validation');
+      window.viewerModal = new DocumentViewer();
+    });
+
+    async function submitWorkflowValidation(action) {
+      const comments = document.getElementById('wf-comments').value;
+
+      try {
+        const res = await ApiClient.validateWorkflowStep('doc-003', comments, action);
+        
+        NotificationsComponent.toast(
+          action === 'APPROVE' ? 'Étape validée et signée avec succès !' : 'Document rejeté', 
+          action === 'APPROVE' ? 'success' : 'error'
+        );
+
+        if (res.signature) {
+          document.getElementById('sig-validator').innerText = res.signature.validator;
+          document.getElementById('sig-timestamp').innerText = res.signature.timestamp;
+          document.getElementById('sig-hash').innerText = res.signature.hash;
+          document.getElementById('sig-certificate-box').classList.remove('hidden');
+        }
+
+      } catch (err) {
+        NotificationsComponent.toast(err.message || 'Erreur lors de la validation', 'error');
+      }
+    }
+
+    async function openDocPreviewFromWf() {
+      try {
+        const data = await ApiClient.getDocumentById('doc-003');
+        window.viewerModal.open(data.document);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

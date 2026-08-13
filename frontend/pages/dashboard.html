@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GED Ministérielle — Tableau de Bord</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 flex">
+
+  <!-- Sidebar Component Container -->
+  <div id="sidebar-container"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    
+    <!-- Navbar Component Container -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Page Body -->
+    <main class="flex-1 pt-20 px-8 pb-12 overflow-y-auto">
+      
+      <!-- Welcome Hero Banner -->
+      <div class="mb-8 p-6 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl text-white shadow-xl relative overflow-hidden flex items-center justify-between">
+        <div class="relative z-10">
+          <div class="inline-flex items-center space-x-2 bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-xs font-semibold mb-3 border border-blue-400/20">
+            <i class="fas fa-shield-alt text-blue-400"></i>
+            <span>Plateforme Gouvernementale Certifiée</span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight">Vue d Ensemble des Archives Ministérielles</h1>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Suivi en temps réel de l indexation, des validations de workflow et du stockage sécurisé des actes officiels.
+          </p>
+        </div>
+        <div class="hidden xl:flex space-x-3 relative z-10">
+          <a href="/pages/depot.html" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-lg transition flex items-center space-x-2">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>Nouveau Dépôt</span>
+          </a>
+          <a href="/pages/recherche.html" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition flex items-center space-x-2">
+            <i class="fas fa-search"></i>
+            <span>Recherche Avancée</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Analytical Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        
+        <!-- Widget 1: Documents -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Documents Archivés</span>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+              <i class="fas fa-file-invoice text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="text-3xl font-extrabold text-slate-900">124 802</div>
+            <div class="flex items-center space-x-1.5 mt-2 text-xs text-emerald-600 font-bold">
+              <i class="fas fa-arrow-trend-up"></i>
+              <span>+12% ce mois</span>
+              <span class="text-slate-400 font-normal">vs mois dernier</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 2: Validation -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Validations en Attente</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+              <i class="fas fa-clock text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="text-3xl font-extrabold text-slate-900">42</div>
+            <div class="flex items-center space-x-1.5 mt-2 text-xs text-amber-600 font-bold">
+              <i class="fas fa-exclamation-circle"></i>
+              <span>Action requise</span>
+              <span class="text-slate-400 font-normal">• 4 en urgence</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 3: Stockage -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Capacité Stockage</span>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+              <i class="fas fa-hdd text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="text-3xl font-extrabold text-slate-900">1.2 TB <span class="text-xs font-normal text-slate-500">utilisés</span></div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+              <div class="bg-indigo-600 h-2 rounded-full" style="width: 72%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1 font-medium">
+              <span>72% capacité</span>
+              <span>1.8 TB Total</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Chart & Analytics Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        
+        <!-- Activity Chart (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Activité Hebdomadaire Ingestion & Validation</h3>
+              <p class="text-xs text-slate-500">Volume quotidien des actes numérisés et validés</p>
+            </div>
+            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">Semaine 32</span>
+          </div>
+          <div class="h-64">
+            <canvas id="activityChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Distribution by Confidentiality -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Niveaux de Confidentialité</h3>
+            <p class="text-xs text-slate-500 mb-4">Répartition des 124 802 actes</p>
+            <div class="h-48 relative flex items-center justify-center">
+              <canvas id="confidentialityChart"></canvas>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center text-xs mt-4 pt-4 border-t border-slate-100 font-semibold">
+            <div class="p-2 bg-emerald-50 text-emerald-700 rounded-xl">PUBLIC (65%)</div>
+            <div class="p-2 bg-blue-50 text-blue-700 rounded-xl">INTERNE (20%)</div>
+            <div class="p-2 bg-amber-50 text-amber-700 rounded-xl">RESTREINT (10%)</div>
+            <div class="p-2 bg-red-50 text-red-700 rounded-xl">CONFIDENTIEL (5%)</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recent Documents Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Documents Récemment Ajoutés</h3>
+            <p class="text-xs text-slate-500">Derniers enregistrements vérifiés et indexés par l OCR</p>
+          </div>
+          <a href="/pages/archives.html" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition">Consulter l annuaire complet →</a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+              <tr>
+                <th class="py-3.5 px-6">Document & Référence</th>
+                <th class="py-3.5 px-4">Service Émetteur</th>
+                <th class="py-3.5 px-4">Date de Dépôt</th>
+                <th class="py-3.5 px-4">Classification</th>
+                <th class="py-3.5 px-4">Statut OCR</th>
+                <th class="py-3.5 px-6 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-docs-tbody" class="divide-y divide-slate-100 font-medium text-slate-700">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/viewer.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../components/notifications.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      SidebarComponent.render('dashboard');
+      NavbarComponent.render('Tableau de Bord');
+      window.viewerModal = new DocumentViewer();
+
+      loadRecentDocuments();
+      initCharts();
+    });
+
+    async function loadRecentDocuments() {
+      try {
+        const data = await ApiClient.getDocuments();
+        const tbody = document.getElementById('recent-docs-tbody');
+        
+        tbody.innerHTML = data.documents.slice(0, 5).map(doc => {
+          const badgeClass = 
+            doc.confidentiality === 'PUBLIC' ? 'badge-public' :
+            doc.confidentiality === 'INTERNE' ? 'badge-interne' :
+            doc.confidentiality === 'RESTREINT' ? 'badge-restreint' : 'badge-confidentiel';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-4 px-6">
+                <div class="font-bold text-slate-900">${doc.title}</div>
+                <div class="text-[10px] font-mono text-slate-500 mt-0.5">${doc.reference} • v${doc.current_version}</div>
+              </td>
+              <td class="py-4 px-4 font-semibold text-slate-600">${doc.service_emitter}</td>
+              <td class="py-4 px-4 text-slate-500">${new Date(doc.created_at).toLocaleDateString('fr-FR')}</td>
+              <td class="py-4 px-4">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${badgeClass}">${doc.confidentiality}</span>
+              </td>
+              <td class="py-4 px-4">
+                <span class="inline-flex items-center space-x-1 text-[11px] font-bold text-emerald-600">
+                  <i class="fas fa-check-circle"></i>
+                  <span>${doc.ocr_status}</span>
+                </span>
+              </td>
+              <td class="py-4 px-6 text-right">
+                <button onclick='window.viewerModal.open(${JSON.stringify(doc).replace(/'/g, "&apos;")})' class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 font-bold rounded-lg transition text-[11px]">
+                  <i class="fas fa-eye mr-1"></i> Consulter
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Error loading documents:', err);
+      }
+    }
+
+    function initCharts() {
+      // Activity Bar Chart
+      const ctx1 = document.getElementById('activityChart').getContext('2d');
+      new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+          datasets: [
+            {
+              label: 'Numérisés',
+              data: [1420, 1890, 2100, 1750, 2300, 450, 210],
+              backgroundColor: '#4361EE',
+              borderRadius: 6
+            },
+            {
+              label: 'Validés',
+              data: [1200, 1600, 1950, 1600, 2100, 390, 180],
+              backgroundColor: '#10B981',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } }
+        }
+      });
+
+      // Confidentiality Donut Chart
+      const ctx2 = document.getElementById('confidentialityChart').getContext('2d');
+      new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['PUBLIC', 'INTERNE', 'RESTREINT', 'CONFIDENTIEL'],
+          datasets: [{
+            data: [65, 20, 10, 5],
+            backgroundColor: ['#10B981', '#4361EE', '#F59E0B', '#EF4444']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
